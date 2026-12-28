@@ -57,34 +57,44 @@ def _get(url, timeout=60):
 def list_live_posts():
     """Every published post, newest first.
 
-    The archive endpoint's pagination is inconsistent -- a limit of 50 at offset 0
-    has been observed returning 23 rows -- so windows are overlapped and results
-    deduplicated by post id rather than trusting any single pass.
+    The archive endpoint is cursor-paginated: each page is
+    {"posts": [...], "nextCursor": "..."} and the cursor is passed back as
+    ?cursor=. (It used to take limit/offset and return a bare list; offset is
+    now rejected with HTTP 400.) Results are deduplicated by post id.
+
+    A listing failure raises rather than returning a partial list -- a short
+    list would make --check report "nothing missing" when it simply didn't look.
     """
     seen = {}
-    offset, empty_streak = 0, 0
-    while offset < 2000 and empty_streak < 2:
-        url = f'{SITE}/api/v1/archive?sort=new&limit=50&offset={offset}'
-        try:
-            rows = json.loads(_get(url, timeout=45))
-        except Exception as exc:
-            print(f'  ! archive listing failed at offset {offset}: {exc}', file=sys.stderr)
-            break
+    cursor = None
+    for _ in range(500):            # hard stop against a cursor that never ends
+        url = f'{SITE}/api/v1/archive?sort=new&limit=12'
+        if cursor:
+            url += '&cursor=' + urllib.parse.quote(cursor, safe='')
+        page = json.loads(_get(url, timeout=45))
+        rows = page['posts']
         new = [r for r in rows if r['id'] not in seen]
         for r in rows:
             seen[r['id']] = r
-        empty_streak = empty_streak + 1 if not new else 0
-        if not rows:
+        cursor = page.get('nextCursor')
+        if not cursor or not new:
             break
-        offset += 20            # deliberate overlap
         time.sleep(0.3)
+    else:
+        raise RuntimeError('archive listing did not terminate after 500 pages')
     return sorted(seen.values(), key=lambda r: r['post_date'])
 
 
 def fetch_post(slug):
     """Full post record, including body_html, from the page's preload blob."""
     html = _get(f'{SITE}/p/{slug}').decode('utf-8', 'replace')
-    m = re.search(r'window\._preloads\s*=\s*JSON\.parse\(', html)
+    # Current markup: the blob is a <script id="preloads-json" type="application/json">
+    # element that the page reads via textContent.
+    m = re.search(r'<script\b[^>]*\bid="preloads-json"[^>]*>(.*?)</script>', html, re.S)
+    if m:
+        return json.loads(m.group(1))['post']
+    # Older markup: window._preloads = JSON.parse("<json string literal>")
+    m = re.search(r'window\._preloads\s*=\s*JSON\.parse\(\s*(?=")', html)
     if not m:
         raise ValueError(f'no _preloads blob on /p/{slug}')
     payload, _ = json.JSONDecoder().raw_decode(html, m.end())
@@ -134,8 +144,13 @@ def clean_html(h):
     h = re.sub(r'<source\b[^>]*>', '', h, flags=re.I)
     h = re.sub(r'</?picture\b[^>]*>', '', h, flags=re.I)
 
-    # Captions become their own plain paragraph (the archive never italicises them).
-    h = re.sub(r'<figcaption\b[^>]*>(.*?)</figcaption>', r'<p>\1</p>', h, flags=re.I | re.S)
+    # Each <figure> becomes its own paragraph, and its caption a second plain one
+    # (the archive never italicises captions). Without the explicit paragraph, two
+    # figures in a row collapse into a single line of side-by-side images once the
+    # wrappers are dropped below.
+    h = re.sub(r'<figcaption\b[^>]*>(.*?)</figcaption>', r'</p><p>\1', h, flags=re.I | re.S)
+    h = re.sub(r'<figure\b[^>]*>', '<p>', h, flags=re.I)
+    h = re.sub(r'</figure\s*>', '</p>', h, flags=re.I)
 
     # Embedded post / video cards -> a plain link to the target.
     def _card(m):
@@ -148,14 +163,17 @@ def clean_html(h):
                r'.*?</div>\s*</div>', _card, h, flags=re.I | re.S)
 
     # Drop the decorative wrappers so <a><img> sits at block level for pandoc.
-    h = re.sub(r'</?(?:div|figure)\b[^>]*>', '', h, flags=re.I)
+    h = re.sub(r'</?div\b[^>]*>', '', h, flags=re.I)
 
     # Reduce <a>/<img> to attributes GFM can express. Anything extra (class, target,
     # data-*) forces pandoc into raw HTML, which the stray-HTML pass below would then
     # delete -- silently losing the image.
     def _a(m):
         href = re.search(r'\shref="([^"]*)"', m.group(0))
-        return f'<a href="{href.group(1)}">' if href else '<a>'
+        title = re.search(r'\stitle="([^"]*)"', m.group(0))
+        if not href:
+            return '<a>'
+        return f'<a href="{href.group(1)}"' + (f' title="{title.group(1)}">' if title else '>')
 
     def _img(m):
         src = re.search(r'\ssrc="([^"]*)"', m.group(0))
@@ -197,8 +215,12 @@ def to_markdown(body_html):
     md = re.sub(r'^(\s*)(\d+)\.\s{2,}', r'\1\2. ', md, flags=re.M)    # 1.  -> 1.
     md = re.sub(r'^(\s*)-\s{2,}', r'\1- ', md, flags=re.M)            # -  -> -
     md = re.sub(r'^-{4,}$', '---', md, flags=re.M)                    # long rule -> ---
-    md = re.sub(r'\\([#$&~^|>.,:;?])', r'\1', md)                     # pandoc escapes
+    # Literal angle brackets in the prose ("<gasp>", "x < y") arrive escaped as \< \>.
+    # Park them while stray HTML is stripped, or the text between them is deleted.
+    md = md.replace('\\<', '\x00LT\x00').replace('\\>', '\x00GT\x00')
+    md = re.sub(r'\\([#$&~^|.,:;?])', r'\1', md)                      # pandoc escapes
     md = re.sub(r'<[^>]+>', '', md)                                   # any stray HTML
+    md = md.replace('\x00LT\x00', '<').replace('\x00GT\x00', '>')
     # Placeholders left behind by embeds that need a browser to render.
     md = re.sub(r'^Unable to execute JavaScript\.$\n?', '', md, flags=re.M)
     md = re.sub(r'^#*\s*An error occurred\.\s*$\n?', '', md, flags=re.M)
@@ -266,7 +288,12 @@ def render(post):
         head += f'*{sub}*\n\n'
 
     body, code_blocks = to_markdown(post.get('body_html'))
-    body = restore_code(tighten_lists(strip_hard_breaks(body)), code_blocks)
+    body = tighten_lists(strip_hard_breaks(body))
+    # Archive convention: every image links to its own full-size file. Substack only
+    # wraps images it considers zoomable, so small ones arrive bare.
+    body = re.sub(r'(?<!\[)!\[([^\]]*)\]\(([^)\s]+)(\s+"[^"]*")?\)(?!\]\()',
+                  lambda m: f'[{m.group(0)}]({m.group(2)})', body)
+    body = restore_code(body, code_blocks)
 
     # The cover image lives outside body_html, so the archive renders it as the first
     # block -- but for many posts the same image also opens the body, and duplicating
