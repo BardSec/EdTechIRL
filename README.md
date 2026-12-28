@@ -17,8 +17,8 @@ tools/
 
 ## The archive
 
-`blog-archive/` holds a self-contained Markdown copy of all **177 published articles**,
-spanning 2022-03-14 through 2026-06-14. Each file is named `YYYY-MM-DD-<slug>.md`, where
+`blog-archive/` holds a self-contained Markdown copy of all **198 published articles**,
+spanning 2022-03-14 through 2026-12-28. Each file is named `YYYY-MM-DD-<slug>.md`, where
 the slug matches the article's Substack permalink, and opens with YAML frontmatter:
 
 ```yaml
@@ -38,7 +38,7 @@ the original post.
 
 Images are stored in `blog-archive/images/` and referenced by relative path, so the
 archive renders correctly offline and does not depend on Substack's CDN staying up.
-All 955 referenced images are present locally.
+All 1,001 referenced images are present locally.
 
 Two animated GIFs could not be recovered — they live in a retired Substack storage
 bucket that now returns HTTP 403, so those two references still point at the remote
