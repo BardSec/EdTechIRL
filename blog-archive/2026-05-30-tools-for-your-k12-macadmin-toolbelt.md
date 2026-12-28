@@ -94,4 +94,10 @@ There are many different options for virtualization on mac, but UTM has been my 
 
 There are many great tools for Mac out there. If you have any others I’ve missed, please leave a comment with one! Below I’m also leaving some resources that have been helpful on my Mac Learning Journey.
 
+<https://derflounder.wordpress.com/>
+
+<https://www.reddit.com/r/macsysadmin>
+
+<https://www.macadmins.org/>
+
 Ciao!

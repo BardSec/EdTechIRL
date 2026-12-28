@@ -52,4 +52,6 @@ I’m going to link my config files I use for these systems, but I would encoura
 
 Here is a link to my configurations.
 
+<https://github.com/bradywidener/TilingWMConfigs/tree/main>
+
 Enjoy!

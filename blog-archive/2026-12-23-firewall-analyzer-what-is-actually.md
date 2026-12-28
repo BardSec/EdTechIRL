@@ -22,7 +22,7 @@ My solution? At this point it shouldn’t be surprising that I made a tool.
 
 ## What it is
 
-Firewall Analyzer () is a free desktop app for macOS and Windows that reads an exported firewall config and tells you what’s going on inside it. You open the file, it figures out which vendor it came from, and it lays out the problems: rules that conflict with each other, rules that can never match, rules that duplicate other rules, and rules that let far more through than they should.
+Firewall Analyzer (<https://github.com/BardSec/firewall-analyzer>) is a free desktop app for macOS and Windows that reads an exported firewall config and tells you what’s going on inside it. You open the file, it figures out which vendor it came from, and it lays out the problems: rules that conflict with each other, rules that can never match, rules that duplicate other rules, and rules that let far more through than they should.
 
 It’s built for K12 network admins, which is to say it’s built for people who have to manage a firewall without having the luxury of managing only a firewall.
 
@@ -108,6 +108,6 @@ brew tap bardsec/tap
 brew install --cask firewall-analyzer
 ```
 
-You can also grab the macOS DMG or the Windows ZIP from the GitHub releases page (). The source is on GitHub () if you want to see how it works or run it yourself. It’s Python and Qt, and the detectors live in their own folder if you want to see exactly how it decides a rule is shadowed.
+You can also grab the macOS DMG or the Windows ZIP from the GitHub releases page (<https://github.com/BardSec/firewall-analyzer/releases>). The source is on GitHub (<https://github.com/BardSec/firewall-analyzer>) if you want to see how it works or run it yourself. It’s Python and Qt, and the detectors live in their own folder if you want to see exactly how it decides a rule is shadowed.
 
-If you’d like to see your firewall vendor supported next, or you find a rule it gets wrong, open an issue on GitHub. And if you like this, I’ve built a few other free tools for K12 tech folks, including sharkmap () for nmap and Wireshark syntax and netcon () for figuring out what a web page is actually connecting to.
+If you’d like to see your firewall vendor supported next, or you find a rule it gets wrong, open an issue on GitHub. And if you like this, I’ve built a few other free tools for K12 tech folks, including sharkmap (<https://sharkmap.bardsec.com>) for nmap and Wireshark syntax and netcon (<https://netcon.bardsec.com>) for figuring out what a web page is actually connecting to.

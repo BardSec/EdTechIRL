@@ -52,11 +52,12 @@ Note, pkgutil can also be used to see a list of installed pkgs on your system, a
 
 **pkgutil —pkgs #to get a list of pkgs**
 
-**pkgutil —pkg-info \ #to get info on a single installed pkg**
+**pkgutil —pkg-info <bundleid> #to get info on a single installed pkg**
 
 [![](images/2d5828c6-49ff-4eca-9a02-7667f543143f_1142x392.png)](images/2d5828c6-49ff-4eca-9a02-7667f543143f_1142x392.png)
 
 There is a tool called **Suspicious Package** that is a free tool for analyzing .pkg files.
+<https://mothersruin.com/software/SuspiciousPackage/get.html>
 
 This utility allows you to choose a .pkg file and see the contents inside, the scripts being ran during the installation, if the app is signed correctly and notarized by Apple, what permissions the app will need, and if it detects any suspicious activity in the package, hints the name.
 

@@ -35,7 +35,7 @@ RustDesk checks off all the elements of my criteria, with the added bonus that i
 
 ## Download and Install the RustDesk Client
 
-To start out, select a computer you want to access remotely, and a computer you want to use to access that computer. On each one, download the latest stable RustDesk client from the official RustDesk Github repo at rustdesk/rustdesk ().
+To start out, select a computer you want to access remotely, and a computer you want to use to access that computer. On each one, download the latest stable RustDesk client from the official RustDesk Github repo at rustdesk/rustdesk (<https://github.com/rustdesk/rustdesk/releases/>).
 
 Once you have the clients downloaded and installed, the next question to ask yourself is…
 

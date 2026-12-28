@@ -11,7 +11,11 @@ source: https://www.edtechirl.com/p/instructurecanvas-incident-communications
 
 UPDATE: Canvas has started to consolidate/archive messaging here:
 
+<https://www.instructure.com/incident_update>
+
 Additionally, there is a Wikipedia article here:
+
+<https://en.wikipedia.org/wiki/2026_Canvas_security_incident>
 
 So I’m going to take that cue to stop updating this post.
 
@@ -106,7 +110,7 @@ Additionally, we have confirmed that the unauthorized actor carried out this act
 
 This decision was not made lightly. Our priority is to protect all Canvas users and ensure the platform’s security and integrity. Free-For-Teacher accounts have been a core part of our platform and we are committed to resolving the issues with these accounts. While we work through these issues, shutting down our Free-For-Teacher accounts gives us the confidence to restore access to Canvas, which is now fully back online and available for use.
 
-We are working around the clock to resolve this matter, provide you with transparency about this incident, and deliver the best educational experience possible. We will continue to keep you informed as more information becomes available. Please visit  for the latest updates.
+We are working around the clock to resolve this matter, provide you with transparency about this incident, and deliver the best educational experience possible. We will continue to keep you informed as more information becomes available. Please visit <http://www.instructure.com/incident_update> for the latest updates.
 
 Sincerely,
 Steve Daly

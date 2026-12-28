@@ -10,8 +10,8 @@ archive's Markdown conventions, and vendors their images locally.
 
 Requires pandoc (brew install pandoc). Network access, no API key.
 
-How it works: each Substack post page embeds a `window._preloads` JSON blob that
-contains the article's `body_html`. That HTML is cleaned of Substack's UI chrome,
+How it works: each Substack post page embeds a JSON blob (a `preloads-json` script
+element) that contains the article's `body_html`. That HTML is cleaned of Substack's UI chrome,
 converted with pandoc, and post-processed to match the existing archive style
 (fenced code blocks, plain-text captions, no raw HTML, cover image first).
 """
@@ -218,6 +218,10 @@ def to_markdown(body_html):
     # Literal angle brackets in the prose ("<gasp>", "x < y") arrive escaped as \< \>.
     # Park them while stray HTML is stripped, or the text between them is deleted.
     md = md.replace('\\<', '\x00LT\x00').replace('\\>', '\x00GT\x00')
+    # A link whose text is its own URL comes out of pandoc as an autolink, <https://...>,
+    # which is how the archive writes it. Park those too: they look like HTML tags.
+    md = re.sub(r'<((?:https?://|mailto:)[^<>\s]+|[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+)>',
+                '\x00LT\x00\\1\x00GT\x00', md)
     md = re.sub(r'\\([#$&~^|.,:;?])', r'\1', md)                      # pandoc escapes
     md = re.sub(r'<[^>]+>', '', md)                                   # any stray HTML
     md = md.replace('\x00LT\x00', '<').replace('\x00GT\x00', '>')
