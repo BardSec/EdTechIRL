@@ -61,11 +61,11 @@ Other flags: `--slug <slug>` force-regenerates specific articles (repeatable), a
 
 ### How it works
 
-Each Substack post page embeds a `window._preloads` JSON blob containing the article's
-`body_html`. The script pulls that out, strips Substack's UI chrome, converts to Markdown
+Each Substack post page embeds a JSON blob (a `<script id="preloads-json">` element)
+containing the article's `body_html`. The script pulls that out, strips Substack's UI chrome, converts to Markdown
 with pandoc, and post-processes the result to match the conventions above. Missing
 articles are found by comparing each local file's `source:` slug against the publication's
-archive listing at `/api/v1/archive`.
+archive listing at `/api/v1/archive`, which is cursor-paginated.
 
 A few details are load-bearing and easy to regress:
 
